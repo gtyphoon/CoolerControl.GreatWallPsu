@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>长城电源监控</title>
+  <script type="text/javascript" src="/plugins/lib/cc-plugin-lib.js"></script>
+</head>
+<body class="flex flex-col min-h-full text-text-color bg-bg-two p-3">
+  <p class="text-lg mb-2">长城 GW-EPS750SC 电源</p>
+
+  <div id="cards" class="grid grid-cols-3 gap-3">
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">风扇转速</div>
+      <div class="text-2xl mt-1"><span id="fan-rpm">--</span> <span class="text-sm text-text-color-secondary">RPM</span></div>
+      <div class="text-text-color-secondary text-sm mt-1">占比 <span id="fan-duty">--</span>%</div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">电源温度</div>
+      <div class="text-2xl mt-1"><span id="temp">--</span> <span class="text-sm text-text-color-secondary">℃</span></div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">输入功率</div>
+      <div class="text-2xl mt-1"><span id="power">--</span> <span class="text-sm text-text-color-secondary">W</span></div>
+    </div>
+  </div>
+
+  <p class="text-text-color-secondary text-sm mt-4 mb-2">电气参数（来自插件本地快照，不进 CC 标准通道）</p>
+  <div id="elec" class="grid grid-cols-4 gap-3">
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">输入电压</div>
+      <div class="text-xl mt-1"><span id="vin">--</span> <span class="text-sm text-text-color-secondary">V</span></div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">输入电流</div>
+      <div class="text-xl mt-1"><span id="iin">--</span> <span class="text-sm text-text-color-secondary">A</span></div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">+12V</div>
+      <div class="text-xl mt-1"><span id="v12">--</span> <span class="text-sm text-text-color-secondary">V</span></div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">+5V</div>
+      <div class="text-xl mt-1"><span id="v5">--</span> <span class="text-sm text-text-color-secondary">V</span></div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">+3.3V</div>
+      <div class="text-xl mt-1"><span id="v33">--</span> <span class="text-sm text-text-color-secondary">V</span></div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">+5Vsb</div>
+      <div class="text-xl mt-1"><span id="v5sb">--</span> <span class="text-sm text-text-color-secondary">V</span></div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">−12V</div>
+      <div class="text-xl mt-1"><span id="vm12">--</span> <span class="text-sm text-text-color-secondary">V</span></div>
+    </div>
+    <div class="bg-bg-one border border-border-one rounded-lg p-3">
+      <div class="text-text-color-secondary text-sm">累计电量</div>
+      <div class="text-xl mt-1"><span id="kwh">--</span> <span class="text-sm text-text-color-secondary">kWh</span></div>
+    </div>
+  </div>
+
+  <p class="text-text-color-secondary text-sm mt-4">
+    转速区间由扫频校准确定并写入插件配置；在 CC 里把固定占比拉到 0% 对应地板、
+    100% 对应上限，校准（calibration）会自动扫 duty 区间建立转速曲线。
+  </p>
+
+  <script type="text/javascript">
+    const $ = (id) => document.getElementById(id);
+    const fmt = (v, d = 2) => (v === undefined || v === null || isNaN(v)) ? "--" : Number(v).toFixed(d);
+
+    // 在 getStatus() 返回的嵌套 Map 中按通道名取值
+    function findChannel(statusMap, channelId) {
+      for (const [, channels] of statusMap) {
+        if (channels.has(channelId)) return channels.get(channelId);
+      }
+      return undefined;
+    }
+
+    function renderStatus(status) {
+      const fan = findChannel(status, "fan");
+      const temp = findChannel(status, "temp");
+      const power = findChannel(status, "power");
+
+      $("fan-rpm").textContent = fan && fan.rpm !== undefined ? fan.rpm : "--";
+      $("fan-duty").textContent = fan && fan.duty !== undefined ? parseFloat(fan.duty).toFixed(0) : "--";
+      $("temp").textContent = temp && temp.temp !== undefined ? parseFloat(temp.temp).toFixed(0) : "--";
+      $("power").textContent = power && power.watts !== undefined ? parseFloat(power.watts).toFixed(0) : "--";
+    }
+
+    function renderSnapshot(s) {
+      if (!s) return;
+      $("vin").textContent = fmt(s.vin, 0);
+      $("iin").textContent = fmt(s.iin, 2);
+      $("v12").textContent = fmt(s.v12, 2);
+      $("v5").textContent = fmt(s.v5, 2);
+      $("v33").textContent = fmt(s.v33, 2);
+      $("v5sb").textContent = fmt(s.v5sb, 2);
+      $("vm12").textContent = fmt(s.vm12, 2);
+      $("kwh").textContent = fmt(s.kwh, 2);
+    }
+
+    async function refresh() {
+      try {
+        renderStatus(await getStatus());
+      } catch (e) {
+        console.error("刷新状态失败", e);
+      }
+      try {
+        renderSnapshot(await pluginFetch("/snapshot"));
+      } catch (e) {
+        console.error("刷新快照失败", e);
+      }
+    }
+
+    runPluginScript(async () => {
+      await refresh();
+      setInterval(refresh, 1000);
+    });
+  </script>
+</body>
+</html>

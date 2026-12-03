@@ -1,0 +1,3 @@
+# 长城 GW-EPS750SC USB HID 监控口 (VID 04D8 / PID 003F)
+# 默认由 privileged 插件以 root 访问；若要让非 root 用户也能读，可取消下面一行注释。
+# SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="003f", MODE="0660", GROUP="plugdev"

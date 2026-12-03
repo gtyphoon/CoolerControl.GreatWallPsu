@@ -1,0 +1,23 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- 插件本地依赖（install.sh 生成，不入库）----
+pylibs/
+
+# ---- 运行时生成的实测边界配置 ----
+config.json
+
+# ---- 打包/构建产物 ----
+*.zip
+dist/
+build/
+
+# ---- 编辑器 / 系统 ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

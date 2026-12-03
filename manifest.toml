@@ -1,0 +1,27 @@
+# CoolerControl 设备服务插件清单 —— 长城 GW-EPS750SC 电源风扇控制
+# 安装目录：/var/lib/coolercontrol/plugins/gw-psu/（符号链接 /etc/coolercontrol/plugins）
+
+# 插件唯一标识（必需）
+id = "gw-psu"
+
+# 设备服务类型：通过 gRPC UDS 对外提供风扇/温度/功率通道
+type = "device"
+
+version = "0.1.0"
+description = "Great Wall GW-EPS750SC PSU fan control over USB HID (VID 04D8:003F)."
+
+# 可执行启动器（同目录相对路径）；daemon 托管生命周期、日志与配置。
+# 启动器负责设置 PYTHONPATH 并调用 gwpsu_service.py。
+executable = "gw-psu-launcher.sh"
+
+# 访问 /dev/hidraw* 通常需要 root 权限。
+privileged = true
+
+# 省略 address 时，daemon 默认连接 /tmp/gw-psu.sock，服务端按此路径绑定。
+# address = "/tmp/gw-psu.sock"
+
+# 本地 HTTP 快照服务：daemon 把 /plugins/gw-psu/data/* 反代到 127.0.0.1:17654，
+# 供插件 UI 页经 pluginFetch 读取电压/电流/各路输出/累计电量。
+[proxy]
+enabled = true
+port = 17654
