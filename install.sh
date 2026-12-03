@@ -44,10 +44,9 @@ if gv < (1, 86) or pv < (7, 35):
 PY
 sudo mkdir -p "${DEST}/ui" "${DEST}/gen"
 
-# 协议 / 控制器 / 服务模块
+# 协议 / 控制器 / 服务模块（校准模块仅供源码树内 scripts/ CLI 使用，不装入运行目录）
 sudo install -m 644 "${SRC}/gwpsu_protocol.py" "${SRC}/gwpsu_linux.py" \
-  "${SRC}/gwpsu_controller.py" "${SRC}/gwpsu_service.py" "${DEST}/"
-sudo install -m 644 "${SRC}/gwpsu_config.py" "${SRC}/gwpsu_calibrate.py" "${DEST}/"
+  "${SRC}/gwpsu_controller.py" "${SRC}/gwpsu_service.py" "${SRC}/gwpsu_config.py" "${DEST}/"
 
 # 生成的 gRPC stub（保留目录结构）
 sudo cp -r "${SRC}/gen/." "${DEST}/gen/"

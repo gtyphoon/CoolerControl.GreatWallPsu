@@ -102,11 +102,9 @@ gw-psu-cc/
 ## 前置依赖
 
 - CoolerControl 已安装并能运行（设备服务插件体系，建议 5.x）。
-- Python 3.9+，gRPC 运行时：
-
-  ```bash
-  pip install grpcio
-  ```
+- Linux 系统 Python 3.9+，以及 `pip`（`python3-pip`）。
+- `grpcio` / `protobuf` **不需要全局安装**：`install.sh` 会把符合版本要求的
+  依赖装进插件目录的 `pylibs/`，启动器优先从这里加载，不替换 Debian 管理的系统包。
 
 ## 先做只读验证（不上 CC）
 
@@ -181,8 +179,11 @@ sudo bash install.sh
 sudo systemctl restart coolercontrold
 ```
 
-安装脚本会把模块、stub、manifest、启动器、UI 复制到插件目录；
+安装脚本会把运行时模块、stub、manifest、启动器、UI 复制到插件目录；
 SELinux 机器自动给启动器打 `bin_t` 标签。
+
+> `scripts/` 下的探测、校准、写链路试探脚本属于源码树内的运维工具，**不装入插件目录**；
+> 需要时在克隆/解压的源码目录里用 `sudo python3 scripts/...` 运行。
 
 排查日志：
 

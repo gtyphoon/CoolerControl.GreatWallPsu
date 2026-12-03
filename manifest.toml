@@ -9,6 +9,7 @@ type = "device"
 
 version = "0.1.0"
 description = "Great Wall GW-EPS750SC PSU fan control over USB HID (VID 04D8:003F)."
+url = "https://github.com/gtyphoon/CoolerControl.GreatWallPsu"
 
 # 可执行启动器（同目录相对路径）；daemon 托管生命周期、日志与配置。
 # 启动器负责设置 PYTHONPATH 并调用 gwpsu_service.py。

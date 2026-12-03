@@ -9,6 +9,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # 当前目录为协议/控制器/服务模块。
 LOCAL_PYLIB="${DIR}/pylibs"
 PYPATH="${LOCAL_PYLIB}:${DIR}/gen:${DIR}"
+# 把插件本地路径前置到已有 PYTHONPATH 之前（保留继承的环境变量）
 export PYTHONPATH="${PYPATH}${PYTHONPATH:+:${PYTHONPATH}}"
 
 # 优先用 /usr/bin/python3；不存在时回退 PATH 中的 python3
